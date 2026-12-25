@@ -7,6 +7,8 @@ Module detail for the one-line summary in the root [`AGENTS.md`](../AGENTS.md) �
 
 - **Home-screen widgets** — `PlayerWidgets` (Small / Compact / Large / Square, plain `RemoteViews`): live from `player.status × queue` once the graph is up; with an empty queue they show the newest "Play again" session and Play resumes it (`PlaybackService.playOrResume`); the play button sends the explicit Play/Pause its icon shows, never a toggle. Blur, palette and rounded crops are baked into bitmaps (RemoteViews can't), and the last track + its art are snapshotted to `filesDir/widget` so a refresh in a dead process still renders. Buttons are foreground-service starts of `PlaybackService` (a tap may revive the process).
 
+- **NetFree certificate** — `res/xml/network_security_config*.xml` trusts user-installed roots (NetFree re-signs TLS); the `_cleartext` twin serves builds whose config url is `http://`. → [`dynamic-engine/README.md`](../dynamic-engine/README.md) "NetFree"
+
 - **compileSdk** — 36 (okhttp 5.4 demands it for app modules).
 
 - **Not wired yet** — media store/SAF scanner.

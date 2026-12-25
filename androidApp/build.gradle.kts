@@ -66,7 +66,11 @@ android {
         // local.server.ip with -PuseLocalServerIp ("" otherwise). A dev server is
         // plain http: cleartext is allowed only for a build whose service url is http.
         buildConfigField("String", "LOCAL_IP", "\"${localServerIp()}\"")
-        manifestPlaceholders["usesCleartextTraffic"] = configUrl.startsWith("http://").toString()
+        val cleartext = configUrl.startsWith("http://")
+        manifestPlaceholders["usesCleartextTraffic"] = cleartext.toString()
+        // A network security config overrides usesCleartextTraffic, so it comes in both flavours.
+        manifestPlaceholders["networkSecurityConfig"] =
+            if (cleartext) "@xml/network_security_config_cleartext" else "@xml/network_security_config"
         // The key remote engine/player bundles must be signed with. Empty = shipped bundles only.
         buildConfigField("String", "BUNDLE_PUBLIC_KEY", "\"${bundleSigningPublicKey()}\"")
         // The shipped engine_ymusic.js asset's revision (Versions.engineJsVersion).
