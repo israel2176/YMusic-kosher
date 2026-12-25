@@ -19,6 +19,7 @@ import io.ymusic.dynamicengine.EMBEDDED_ENGINE_JS_VERSION
 import io.ymusic.dynamicengine.EMBEDDED_PLAYER_JS_VERSION
 import io.ymusic.dynamicengine.appleEngineCacheStore
 import io.ymusic.dynamicengine.embeddedEngineJsSource
+import io.ymusic.dynamicengine.netfree.NetFreeGate
 import io.ymusic.dynamicengine.player.bindMseNativeLogs
 import io.ymusic.imageloader.DiskScaledImageCache
 import io.ymusic.imageloader.ImageLoader
@@ -170,6 +171,7 @@ private suspend fun buildIosGraph(container: UIView): AppGraph {
         settings = settings,
         cacheStore = cacheStore,
         strictStints = DEBUG_BUILD,
+        netFree = NetFreeGate(http.engine, rootLogger),
         onBackendVersion = { version ->
             runningBundles.engine = version
             backgroundScope.launch { settings.put(AppSettings.lastLoadedEngineJsVer, version) }

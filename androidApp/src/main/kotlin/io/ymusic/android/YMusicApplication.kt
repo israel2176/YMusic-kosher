@@ -29,6 +29,7 @@ import io.ymusic.dynamicengine.EMBEDDED_PLAYER_JS_VERSION
 import io.ymusic.dynamicengine.ENGINE_BUNDLE
 import io.ymusic.dynamicengine.JsSourceProvider
 import io.ymusic.dynamicengine.androidEngineCacheStore
+import io.ymusic.dynamicengine.netfree.NetFreeGate
 import io.ymusic.dynamicengine.player.bindMseNativeLogs
 import io.ymusic.dynamicengine.playerJsSource
 import io.ymusic.imageloader.DiskScaledImageCache
@@ -355,6 +356,7 @@ class YMusicApplication : Application() {
                 scope.launch { settings.put(AppSettings.lastLoadedEngineJsVer, version) }
             },
             jsSource = engineSource,
+            netFree = NetFreeGate(http.engine, rootLogger),
         )
         engines.start()
 

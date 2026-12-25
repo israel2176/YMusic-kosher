@@ -80,6 +80,7 @@ import io.ymusic.dynamicengine.DynamicEngineManager
 import io.ymusic.dynamicengine.EMBEDDED_PLAYER_JS_VERSION
 import io.ymusic.dynamicengine.ENGINE_BUNDLE
 import io.ymusic.dynamicengine.desktopEngineCacheStore
+import io.ymusic.dynamicengine.netfree.NetFreeGate
 import io.ymusic.dynamicengine.player.bindMseNativeLogs
 import io.ymusic.dynamicengine.playerJsSource
 import io.ymusic.dynamicengine.yt.ytLoginStatus
@@ -649,6 +650,7 @@ private suspend fun buildGraph(settings: AppStoreSettings, session: CookieSessio
                 backgroundScope.launch { settings.put(AppSettings.lastLoadedEngineJsVer, version) }
             },
             jsSource = engineSource,
+            netFree = NetFreeGate(http.engine, rootLogger),
         )
     }
     engines.start()

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### NEW
+- NetFree: search, feeds, playlists and queues show only the videos, channels and playlists NetFree opens; every video is checked again before it plays or downloads
+- NetFree: a page left nearly empty by the filter is topped up from the following ones, and a radio with no open videos continues with open ones of a similar title
+- NetFree: the app starts when NetFree blocks the YouTube homepage
+- Android: trust the root certificate NetFree users install
+
 ## 4.0.12
 
 ### NEW
