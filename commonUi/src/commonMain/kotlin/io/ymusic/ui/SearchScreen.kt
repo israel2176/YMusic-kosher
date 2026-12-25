@@ -52,9 +52,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.ymusic.dynamicengine.DynamicEngineManager
+import io.ymusic.dynamicengine.yt.YtFeedItem
 import io.ymusic.dynamicengine.yt.YtFeedPage
 import io.ymusic.dynamicengine.yt.YtFilterGroup
 import io.ymusic.dynamicengine.yt.YtFilterOption
+import io.ymusic.dynamicengine.yt.YtSection
 import io.ymusic.dynamicengine.yt.musicSearch
 import io.ymusic.dynamicengine.yt.musicSearchSuggestions
 import io.ymusic.dynamicengine.yt.search
@@ -73,8 +76,10 @@ import kmpcommon.log.Logger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import projectcommon.error.runSuspendCatching
 
 private const val SearchHistoryKey = "search.history"
 private const val HistoryLimit = 20
@@ -123,7 +128,10 @@ class SearchSession(
                 Res.string.search_youtube,
                 log = log,
                 onSuggest = { graph.engines.searchSuggestions(it, logger = log) },
-                onSearch = { q, p, c -> graph.engines.search(query = q, params = p, continuation = c, logger = log) },
+                onSearch = { q, p, c ->
+                    val page = graph.engines.search(query = q, params = p, continuation = c, logger = log)
+                    if (q != null && p == null) graph.engines.withOpenMusic(page, q, log) else page
+                },
             )
         }
 
@@ -418,3 +426,23 @@ private fun FilterPill(option: YtFilterOption, onClick: () -> Unit) {
         )
     }
 }
+
+/**
+ * A search NetFree left with few videos also takes YouTube Music's open answers to it: often the same
+ * songs in other uploads.
+ */
+private suspend fun DynamicEngineManager.withOpenMusic(page: YtFeedPage, query: String, log: Logger?): YtFeedPage {
+    val shown = page.sections.flatMap { it.items }
+    if (page.hiddenCount == 0 || shown.count { it.kind == YtFeedItem.KIND_VIDEO } >= FEW_VIDEOS) return page
+    val songs = withTimeoutOrNull(MUSIC_SEARCH_TIMEOUT_MS) {
+        runSuspendCatching { musicSearch(query = query, logger = log).songs() }
+            .onFailure { log?.log(Logger.Level.WARN, "music search for more open songs failed", it) }
+            .getOrNull()
+    }.orEmpty()
+    val known = shown.mapTo(HashSet()) { it.id }
+    val more = songs.filter { known.add(it.id) }
+    return if (more.isEmpty()) page else page.copy(sections = page.sections + YtSection(items = more))
+}
+
+private const val FEW_VIDEOS = 6
+private const val MUSIC_SEARCH_TIMEOUT_MS = 6_000L

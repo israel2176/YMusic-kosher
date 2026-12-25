@@ -5,7 +5,6 @@ import io.ymusic.dynamicengine.yt.YtFeedItem
 import io.ymusic.dynamicengine.yt.YtFeedPage
 import io.ymusic.dynamicengine.yt.playlistQueue
 import io.ymusic.dynamicengine.yt.queueContinuation
-import io.ymusic.dynamicengine.yt.search
 import io.ymusic.dynamicengine.yt.startRadioQueue
 import io.ymusic.player.PlayableItem
 import io.ymusic.player.QueueSource
@@ -31,8 +30,8 @@ internal class NextQueueSource private constructor(
     totalCount: Int?,
     queuedVideoIds: Collection<String>,
     private val log: Logger?,
-    /** A radio's seed title: what to search for once none of the radio turns out to be open in NetFree. */
-    private var seedTitle: String? = null,
+    /** A radio's latest open song, to go on from by search where NetFree opens none of the radio. */
+    private var seed: Seed? = null,
 ) : QueueSource {
     private sealed interface Step {
         data class Radio(val videoId: String) : Step
@@ -43,10 +42,19 @@ internal class NextQueueSource private constructor(
         data class Continue(val token: String) : Step
     }
 
+    private data class Seed(val title: String, val artist: String?)
+
     override var totalCount: Int? = totalCount
         private set
 
     private val seen = HashSet(queuedVideoIds)
+
+    /** The radio's songs so far: a search must not bring one back in another upload. */
+    private val heard = mutableListOf<SongIdentity>()
+
+    init {
+        seed?.let { heard += SongIdentity(it.title, it.artist, null) }
+    }
 
     override val resumeToken: String?
         get() = step?.let { current ->
@@ -55,7 +63,6 @@ internal class NextQueueSource private constructor(
                     is Step.Radio -> {
                         put("step", STEP_RADIO)
                         put("videoId", current.videoId)
-                        put("title", seedTitle)
                     }
                     is Step.Playlist -> {
                         put("step", STEP_PLAYLIST)
@@ -69,6 +76,10 @@ internal class NextQueueSource private constructor(
                     }
                 }
                 put("total", totalCount)
+                seed?.let {
+                    put("seedTitle", it.title)
+                    put("seedArtist", it.artist)
+                }
             }.toString()
         }
 
@@ -79,31 +90,28 @@ internal class NextQueueSource private constructor(
             val page = logged { fetch(current) }
             step = page.continuation?.let(Step::Continue)
             page.pageHeader?.itemCount?.let { totalCount = it }
-            val items = unseenVideos(page)
-            if (items.isNotEmpty()) seedTitle = null
-            if (items.isNotEmpty() || page.hiddenCount == 0 && !hidden) return QueueSource.Page(items, hasMore = step != null)
+            val items = page.sections.flatMap { it.items }.filter { it.kind == YtFeedItem.KIND_VIDEO && seen.add(it.id) }
+            if (items.isNotEmpty() || page.hiddenCount == 0 && !hidden) {
+                heardUpTo(items)
+                // A filtered radio that ran out restarts from its last open song.
+                if (step == null && page.hiddenCount > 0 && seed != null) step = items.lastOrNull()?.let { Step.Radio(it.id) }
+                return QueueSource.Page(items.map { it.toYtMedia() }, hasMore = step != null)
+            }
             hidden = true
         }
-        val title = seedTitle ?: return QueueSource.Page(emptyList(), hasMore = step != null)
-        val similar = logged { similarByTitle(title) }
-        seedTitle = null
-        return QueueSource.Page(similar, hasMore = step != null)
+        val from = seed ?: return QueueSource.Page(emptyList(), hasMore = step != null)
+        val found = logged { OpenSongFinder(engines, log).goingOnFrom(SongIdentity(from.title, from.artist, null)) }
+            .filter { item -> heard.none { it.sameSong(item.identity()) > 0.0 } && seen.add(item.id) }
+        heardUpTo(found)
+        step = found.firstOrNull()?.let { Step.Radio(it.id) }
+        return QueueSource.Page(found.map { it.toYtMedia() }, hasMore = step != null)
     }
 
-    /** Open videos sharing the title's closing words, else its opening ones. */
-    private suspend fun similarByTitle(title: String): List<PlayableItem> {
-        val words = title.split(WHITESPACE).filter { TITLE_WORD.matches(it) }
-        for (query in setOf(words.takeLast(2), words.take(2))) {
-            if (query.isEmpty()) continue
-            val items = unseenVideos(engines.search(query.joinToString(" "), logger = log))
-            if (items.isNotEmpty()) return items
-        }
-        return emptyList()
+    private fun heardUpTo(items: List<YtFeedItem>) {
+        if (seed == null) return
+        items.mapTo(heard) { it.identity() }
+        items.lastOrNull()?.let { seed = Seed(it.title, it.channelTitle) }
     }
-
-    private fun unseenVideos(page: YtFeedPage): List<PlayableItem> = page.sections.flatMap { it.items }
-        .filter { it.kind == YtFeedItem.KIND_VIDEO && seen.add(it.id) }
-        .map { it.toYtMedia() }
 
     private suspend fun <T> logged(block: suspend () -> T): T = try {
         block()
@@ -125,12 +133,10 @@ internal class NextQueueSource private constructor(
         private const val STEP_PLAYLIST = "playlist"
         private const val STEP_CONTINUE = "next"
         private const val MAX_PAGES = 5
-        private val WHITESPACE = Regex("""\s+""")
-        private val TITLE_WORD = Regex("[a-zA-Z\\u0590-\\u05FF]+")
 
         /** [video]'s radio, after the video itself (already queued). */
         fun radio(engines: DynamicEngineManager, video: YtFeedItem, log: Logger?): QueueSource =
-            NextQueueSource(engines, Step.Radio(video.id), null, listOf(video.id), log, video.title)
+            NextQueueSource(engines, Step.Radio(video.id), null, listOf(video.id), log, Seed(video.title, video.channelTitle))
 
         /** A playlist page's list past [loaded] (the page's videos, in order); null when nothing was loaded. */
         fun playlist(
@@ -160,7 +166,8 @@ internal class NextQueueSource private constructor(
                 else -> return null
             }
             val queuedIds = queued.mapNotNull { (it as? PlayableItem.YtMedia)?.videoId }
-            return NextQueueSource(engines, step, json.intOrNull("total"), queuedIds, log, json.stringOrNull("title"))
+            val seed = json.stringOrNull("seedTitle")?.let { Seed(it, json.stringOrNull("seedArtist")) }
+            return NextQueueSource(engines, step, json.intOrNull("total"), queuedIds, log, seed)
         }
     }
 }

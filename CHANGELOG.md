@@ -4,7 +4,8 @@
 
 ### NEW
 - NetFree: search, feeds, playlists and queues show only the videos, channels and playlists NetFree opens; every video is checked again before it plays or downloads
-- NetFree: a page left nearly empty by the filter is topped up from the following ones, and a radio with no open videos continues with open ones of a similar title
+- NetFree: a page left nearly empty by the filter is topped up from the following ones, and a search with few open videos also takes the open answers of YouTube Music
+- NetFree: a blocked song gives way to an open upload of the same song (told by its name, performer and length, in Hebrew and English), or to the next in the queue; a radio with nothing open goes on with other songs of the performer
 - NetFree: the app starts when NetFree blocks the YouTube homepage
 - Android: trust the root certificate NetFree users install
 

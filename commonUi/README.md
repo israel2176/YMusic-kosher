@@ -4,6 +4,8 @@ Module detail for the one-line summary in the root [`AGENTS.md`](../AGENTS.md) �
 
 The shared Compose Multiplatform app UI (jvm + android; iOS later).
 
+- **NetFree alternatives** — `SongIdentity` tells two uploads of one song from two songs (name, performer, length; karaoke / cover / live never stand in for the original); `OpenSongFinder` searches both catalogues through the engine's gate. Used by `PlaybackCoordinator.replaceBlockedSongs` (a blocked song in play) and `NextQueueSource` (a radio with nothing open). → [`dynamic-engine/README.md`](../dynamic-engine/README.md) "NetFree"
+
 - **Screens** — drawer navigation (Discover/YT Music/Library/Downloads/Settings); Discover feed tabs + search
   (live suggestions, paged results) over `:dynamic-engine`'s `yt` task methods; LibraryScreen over `:media-store`
   flows; the persistent mini-player + full Now Playing (transport, sleep timer, capability selectors, queue).

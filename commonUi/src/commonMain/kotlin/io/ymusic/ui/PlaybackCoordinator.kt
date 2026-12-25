@@ -1,5 +1,7 @@
 package io.ymusic.ui
 
+import io.ymusic.dynamicengine.netfree.NETFREE_BLOCKED_CODE
+import io.ymusic.dynamicengine.netfree.NETFREE_UNAVAILABLE_CODE
 import io.ymusic.dynamicengine.yt.YtFeedItem
 import io.ymusic.dynamicengine.yt.YtThumb
 import io.ymusic.mediastore.model.MediaStoreItem
@@ -15,13 +17,16 @@ import kmpcommon.log.Logger
 import kmpcommon.log.info
 import kmpcommon.uri.Uri
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import projectcommon.error.TechnicalException
+import projectcommon.error.runSuspendCatching
 import kotlin.time.TimeSource
 
 /**
@@ -61,6 +66,8 @@ class PlaybackCoordinator(
                         log.log(Logger.Level.WARN, "file missing id=$id: ${err.message}", err.cause)
                     } else if (err != null && err.code == PlayerError.FOLDER_ACCESS_LOST) {
                         log.log(Logger.Level.WARN, "folder access lost id=$id: ${err.message}", err.cause)
+                    } else if (err != null && (err.code == NETFREE_BLOCKED_CODE || err.code == NETFREE_UNAVAILABLE_CODE)) {
+                        log.log(Logger.Level.WARN, "${err.code} id=$id", err.cause)
                     } else if (err != null && err.code == "network") {
                         log.log(Logger.Level.WARN, "network id=$id: ${err.message}", err.cause)
                     } else if (err != null) {
@@ -72,6 +79,7 @@ class PlaybackCoordinator(
                 }
             }
         }
+        scope.launch { replaceBlockedSongs() }
         val pruneUngrantedFolders = graph.pruneUngrantedFolders
         if (pruneUngrantedFolders != null) {
             scope.launch {
@@ -122,6 +130,40 @@ class PlaybackCoordinator(
                         }
                 } finally {
                     withContext(NonCancellable) { flush() }
+                }
+            }
+        }
+    }
+
+    /**
+     * A song NetFree blocks gives way to an open upload of the same song, or without one to the next in
+     * the queue. A run in which every song was skipped once ends with the error on screen.
+     */
+    private suspend fun replaceBlockedSongs() {
+        val finder = OpenSongFinder(graph.engines, log?.fork("open-song"))
+        val skipped = HashSet<String>()
+        player.status.map { it.state }.distinctUntilChanged().collectLatest { state ->
+            if (state is PlaybackState.Prepared && !state.buffering) skipped.clear()
+            if ((state as? PlaybackState.Error)?.error?.code != NETFREE_BLOCKED_CODE) return@collectLatest
+            val blocked = player.queue.value.currentItem as? PlayableItem.YtMedia ?: return@collectLatest
+            val title = blocked.title
+            val open = if (title.isNullOrBlank()) {
+                null
+            } else {
+                runSuspendCatching { finder.sameSong(SongIdentity(title, blocked.artist, blocked.durationMs)) }
+                    .onFailure { log?.log(Logger.Level.WARN, "no open upload could be looked for", it) }
+                    .getOrNull()
+            }
+            withContext(Dispatchers.Main) {
+                val queue = player.queue.value
+                val index = queue.currentIndex
+                if (queue.currentItem != blocked) return@withContext
+                if (open != null) {
+                    player.add(listOf(open.toYtMedia()), at = index + 1)
+                    player.playAt(index + 1)
+                    player.removeAt(index)
+                } else if (skipped.add(blocked.videoId)) {
+                    player.skipNext()
                 }
             }
         }
