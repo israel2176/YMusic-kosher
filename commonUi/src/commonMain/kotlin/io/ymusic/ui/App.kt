@@ -783,7 +783,7 @@ private fun AppRoot(
                                     source = if (playlist != null) {
                                         NextQueueSource.playlist(graph.engines, playlist, listOf(video), null, log?.fork("queue-source"))
                                     } else {
-                                        NextQueueSource.radio(graph.engines, video.id, log?.fork("queue-source"))
+                                        NextQueueSource.radio(graph.engines, video, log?.fork("queue-source"))
                                     },
                                 )
                                 graph.pip.nowPlayingOpen.value = true

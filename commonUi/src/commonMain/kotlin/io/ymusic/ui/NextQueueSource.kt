@@ -5,6 +5,7 @@ import io.ymusic.dynamicengine.yt.YtFeedItem
 import io.ymusic.dynamicengine.yt.YtFeedPage
 import io.ymusic.dynamicengine.yt.playlistQueue
 import io.ymusic.dynamicengine.yt.queueContinuation
+import io.ymusic.dynamicengine.yt.search
 import io.ymusic.dynamicengine.yt.startRadioQueue
 import io.ymusic.player.PlayableItem
 import io.ymusic.player.QueueSource
@@ -17,6 +18,7 @@ import kotlinx.serialization.json.put
 import projectcommon.json.int
 import projectcommon.json.intOrNull
 import projectcommon.json.string
+import projectcommon.json.stringOrNull
 
 /**
  * A queue growing through the engine's `yt/queue` (/next) pages: a video's radio, or a playlist page's
@@ -29,6 +31,8 @@ internal class NextQueueSource private constructor(
     totalCount: Int?,
     queuedVideoIds: Collection<String>,
     private val log: Logger?,
+    /** A radio's seed title: what to search for once none of the radio turns out to be open in NetFree. */
+    private var seedTitle: String? = null,
 ) : QueueSource {
     private sealed interface Step {
         data class Radio(val videoId: String) : Step
@@ -51,6 +55,7 @@ internal class NextQueueSource private constructor(
                     is Step.Radio -> {
                         put("step", STEP_RADIO)
                         put("videoId", current.videoId)
+                        put("title", seedTitle)
                     }
                     is Step.Playlist -> {
                         put("step", STEP_PLAYLIST)
@@ -68,21 +73,45 @@ internal class NextQueueSource private constructor(
         }
 
     override suspend fun loadMore(): QueueSource.Page {
-        val current = step ?: return QueueSource.Page(emptyList(), hasMore = false)
-        val page = try {
-            fetch(current)
-        } catch (c: CancellationException) {
-            throw c
-        } catch (e: Exception) {
-            log?.log(Logger.Level.WARN, "queue page failed", e)
-            throw e
+        var hidden = false
+        repeat(MAX_PAGES) {
+            val current = step ?: return@repeat
+            val page = logged { fetch(current) }
+            step = page.continuation?.let(Step::Continue)
+            page.pageHeader?.itemCount?.let { totalCount = it }
+            val items = unseenVideos(page)
+            if (items.isNotEmpty()) seedTitle = null
+            if (items.isNotEmpty() || page.hiddenCount == 0 && !hidden) return QueueSource.Page(items, hasMore = step != null)
+            hidden = true
         }
-        step = page.continuation?.let(Step::Continue)
-        page.pageHeader?.itemCount?.let { totalCount = it }
-        val items = page.sections.flatMap { it.items }
-            .filter { it.kind == YtFeedItem.KIND_VIDEO && seen.add(it.id) }
-            .map { it.toYtMedia() }
-        return QueueSource.Page(items, hasMore = step != null)
+        val title = seedTitle ?: return QueueSource.Page(emptyList(), hasMore = step != null)
+        val similar = logged { similarByTitle(title) }
+        seedTitle = null
+        return QueueSource.Page(similar, hasMore = step != null)
+    }
+
+    /** Open videos sharing the title's closing words, else its opening ones. */
+    private suspend fun similarByTitle(title: String): List<PlayableItem> {
+        val words = title.split(WHITESPACE).filter { TITLE_WORD.matches(it) }
+        for (query in setOf(words.takeLast(2), words.take(2))) {
+            if (query.isEmpty()) continue
+            val items = unseenVideos(engines.search(query.joinToString(" "), logger = log))
+            if (items.isNotEmpty()) return items
+        }
+        return emptyList()
+    }
+
+    private fun unseenVideos(page: YtFeedPage): List<PlayableItem> = page.sections.flatMap { it.items }
+        .filter { it.kind == YtFeedItem.KIND_VIDEO && seen.add(it.id) }
+        .map { it.toYtMedia() }
+
+    private suspend fun <T> logged(block: suspend () -> T): T = try {
+        block()
+    } catch (c: CancellationException) {
+        throw c
+    } catch (e: Exception) {
+        log?.log(Logger.Level.WARN, "queue page failed", e)
+        throw e
     }
 
     private suspend fun fetch(current: Step): YtFeedPage = when (current) {
@@ -95,10 +124,13 @@ internal class NextQueueSource private constructor(
         private const val STEP_RADIO = "radio"
         private const val STEP_PLAYLIST = "playlist"
         private const val STEP_CONTINUE = "next"
+        private const val MAX_PAGES = 5
+        private val WHITESPACE = Regex("""\s+""")
+        private val TITLE_WORD = Regex("[a-zA-Z\\u0590-\\u05FF]+")
 
-        /** [videoId]'s radio, after the video itself (already queued). */
-        fun radio(engines: DynamicEngineManager, videoId: String, log: Logger?): QueueSource =
-            NextQueueSource(engines, Step.Radio(videoId), null, listOf(videoId), log)
+        /** [video]'s radio, after the video itself (already queued). */
+        fun radio(engines: DynamicEngineManager, video: YtFeedItem, log: Logger?): QueueSource =
+            NextQueueSource(engines, Step.Radio(video.id), null, listOf(video.id), log, video.title)
 
         /** A playlist page's list past [loaded] (the page's videos, in order); null when nothing was loaded. */
         fun playlist(
@@ -128,7 +160,7 @@ internal class NextQueueSource private constructor(
                 else -> return null
             }
             val queuedIds = queued.mapNotNull { (it as? PlayableItem.YtMedia)?.videoId }
-            return NextQueueSource(engines, step, json.intOrNull("total"), queuedIds, log)
+            return NextQueueSource(engines, step, json.intOrNull("total"), queuedIds, log, json.stringOrNull("title"))
         }
     }
 }

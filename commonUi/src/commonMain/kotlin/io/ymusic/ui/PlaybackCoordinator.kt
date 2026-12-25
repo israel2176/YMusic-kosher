@@ -148,7 +148,7 @@ class PlaybackCoordinator(
     fun playNow(video: YtFeedItem) {
         player.setQueue(
             listOf(video.toYtMedia()),
-            source = NextQueueSource.radio(graph.engines, video.id, log?.fork("queue-source")),
+            source = NextQueueSource.radio(graph.engines, video, log?.fork("queue-source")),
         )
     }
 
