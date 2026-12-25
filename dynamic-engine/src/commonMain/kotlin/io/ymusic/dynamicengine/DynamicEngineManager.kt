@@ -1,6 +1,7 @@
 package io.ymusic.dynamicengine
 
 import io.ymusic.dynamicengine.DynamicEngineManager.Companion.BOOT_STINT_MS
+import io.ymusic.dynamicengine.netfree.NetFreeGate
 import io.ymusic.quickjs.QuickJsRuntime
 import io.ymusic.settings.SettingsStore
 import kmpcommon.log.Logger
@@ -68,6 +69,8 @@ class DynamicEngineManager(
     /** Fired with the running bundle's self-declared revision each time one goes live ([start]
      *  and every successful [swap]) — the shells stamp it onto the Sentry scope. */
     private val onBackendVersion: ((Int) -> Unit)? = null,
+    /** Drops every video, channel and playlist NetFree does not open; null (labs, tests) shows all. */
+    internal val netFree: NetFreeGate? = null,
 ) {
 
     private val stintLog = logger?.fork("engine-stint")

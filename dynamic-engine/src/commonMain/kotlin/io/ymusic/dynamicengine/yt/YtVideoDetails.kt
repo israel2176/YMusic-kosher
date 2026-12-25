@@ -83,14 +83,16 @@ data class YtCommentPage(
 )
 
 /** Title, channel, stats and description of [videoId], plus its comments entry token. */
-suspend fun DynamicEngineManager.extractVideoDetails(videoId: String, logger: Logger? = null): YtVideoDetails =
-    use { engine ->
+suspend fun DynamicEngineManager.extractVideoDetails(videoId: String, logger: Logger? = null): YtVideoDetails {
+    netFree?.requireOpen(videoId)
+    return use { engine ->
         engine.jsonCommand(
             "yt/video-details",
             { w -> w.name("videoId").value(videoId) },
             logger.cmd("extractVideoDetails", "videoId" to videoId),
         ) { readVideoDetails(it) }
     }
+}
 
 /** A comments page behind [continuation]: [YtVideoDetails.commentsContinuation], a sort chip's
  *  token, a page's [YtCommentPage.continuation], or a thread's [YtComment.repliesContinuation]. */

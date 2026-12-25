@@ -265,7 +265,10 @@ internal suspend fun DynamicEngineManager.feedCommand(
     command: String,
     log: Logger?,
     writeFields: suspend (JsonWriter) -> Unit,
-): YtFeedPage = use { engine -> engine.jsonCommand(command, writeFields, log) { readFeedPage(it) } }
+): YtFeedPage {
+    val page = use { engine -> engine.jsonCommand(command, writeFields, log) { readFeedPage(it) } }
+    return netFree?.filter(page) ?: page
+}
 
 /**
  * Stream the args head to the pipe sink — jsonCommand owns the envelope: `{` + the parked [log]'s

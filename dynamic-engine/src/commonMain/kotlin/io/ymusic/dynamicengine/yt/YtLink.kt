@@ -26,11 +26,15 @@ sealed interface YtLinkTarget {
  * shapes exist (and resolving a handle to its channel) is the engine's call; null = nothing this app
  * opens (or a kind this app version doesn't know).
  */
-suspend fun DynamicEngineManager.resolveLink(url: String, logger: Logger? = null): YtLinkTarget? = use { engine ->
-    engine.jsonCommand(
-        "yt/resolve-link",
-        { w -> w.name("url").value(url) },
-        // the url may carry a search query (user input) — never a prop
-        logger.cmd("resolveLink"),
-    ) { readLinkTarget(it) }
+suspend fun DynamicEngineManager.resolveLink(url: String, logger: Logger? = null): YtLinkTarget? {
+    val target = use { engine ->
+        engine.jsonCommand(
+            "yt/resolve-link",
+            { w -> w.name("url").value(url) },
+            // the url may carry a search query (user input) — never a prop
+            logger.cmd("resolveLink"),
+        ) { readLinkTarget(it) }
+    }
+    if (target is YtLinkTarget.Video) netFree?.requireOpen(target.item.id)
+    return target
 }

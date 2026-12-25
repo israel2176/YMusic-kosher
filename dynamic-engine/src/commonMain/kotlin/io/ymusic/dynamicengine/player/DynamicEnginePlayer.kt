@@ -6,6 +6,7 @@ import io.ymusic.dynamicengine.DynamicEngineManager
 import io.ymusic.dynamicengine.decodeEngineError
 import io.ymusic.dynamicengine.internal.PLAYER_JS
 import io.ymusic.dynamicengine.internal.installMainProxy
+import io.ymusic.dynamicengine.netfree.NetFreeGate
 import io.ymusic.dynamicengine.yt.jsonCommand
 import io.ymusic.mse.MseHostNative
 import io.ymusic.mse.MseJsEventBridge
@@ -40,6 +41,7 @@ class DynamicEnginePlayer private constructor(
     val engine: DynamicEngine,
     private val nativeMse: NativeMseHost?,
     private val jsEventBridge: (String) -> Unit,
+    private val netFree: NetFreeGate?,
 ) {
     /** [freshConfig]: take the player config from a new homepage scrape, not the held session. */
     suspend fun init(
@@ -72,6 +74,7 @@ class DynamicEnginePlayer private constructor(
         pitch: Float = 1f,
         loop: Boolean = false,
     ): JsonObject {
+        netFree?.requireOpen(videoId)
         return engine.jsonCommand(
             "player/load",
             { writer ->
@@ -104,6 +107,7 @@ class DynamicEnginePlayer private constructor(
 
     /** Cue the next video without interrupting current playback. */
     suspend fun preload(videoId: String, logger: Logger? = null): JsonObject {
+        netFree?.requireOpen(videoId)
         return engine.jsonCommand(
             "player/preload",
             { w -> w.name("videoId").value(videoId) },
@@ -272,12 +276,14 @@ class DynamicEnginePlayer private constructor(
     }
 
     /** /player JSON plus decoded SABR URL captured from the player's googlevideo request. */
-    suspend fun cachedPlayerResponse(videoId: String, logger: Logger? = null): JsonObject =
-        engine.jsonCommand(
+    suspend fun cachedPlayerResponse(videoId: String, logger: Logger? = null): JsonObject {
+        netFree?.requireOpen(videoId)
+        return engine.jsonCommand(
             "player/playerResponse",
             { w -> w.name("videoId").value(videoId) },
             logger,
         ) { it.readObject() }
+    }
 
     suspend fun mintContentPoToken(videoId: String, logger: Logger? = null): String =
         engine.jsonCommand("player/mintPo", { w -> w.name("videoId").value(videoId) }, logger) { r ->
@@ -353,7 +359,7 @@ class DynamicEnginePlayer private constructor(
             logger?.bindMseNativeLogs()
             val jsEventBridge: (String) -> Unit = { eventName -> engine.fire(eventName) }
             MseJsEventBridge.setJsEventBridge(jsEventBridge)
-            return DynamicEnginePlayer(engine, nativeMse, jsEventBridge)
+            return DynamicEnginePlayer(engine, nativeMse, jsEventBridge, main?.netFree)
         }
     }
 }

@@ -223,6 +223,8 @@ data class YtFeedPage(
     val autoplayVideoId: String? = null,
     /** A part of the page failed but the rest is served: the error code to show as a transient message. */
     val partialErrorCode: String? = null,
+    /** Items the host's NetFree gate dropped from the served page (never on the wire). */
+    val hiddenCount: Int = 0,
 )
 
 /**

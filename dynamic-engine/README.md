@@ -67,6 +67,20 @@ Module detail for the one-line summary in the root [`AGENTS.md`](../AGENTS.md) �
   `{length:5}`). Do **not** carry discover `CONFIG_BBD` traps. Playground **MSE** tab:
   `./gradlew :playground:run`.
 
+- **NetFree** (`netfree/NetFreeGate`) — this fork runs behind the NetFree filter and shows only what NetFree opens.
+  - **The check** — `GET https://www.google.com/~netfree/test-url?u=<url>` → `{"block": …}`: empty/absent = open,
+    `"unknown-video"` = not reviewed yet (blocked too), anything else = denied. The filter itself answers it, so off
+    NetFree there is no verdict and the gate **fails closed** (`netfree_unavailable`). Verdicts are cached in memory
+    (1 h; not-reviewed 5 min).
+  - **Where it sits** — `DynamicEngineManager(netFree = …)`: `feedCommand` filters every feed/search/queue page
+    (`YtFeedPage.hiddenCount` = how many went), `extractVideoDetails` / `resolveLink` require the video, and
+    `DynamicEnginePlayer` (its gate comes from `main`) requires it before load / preload / player response — which
+    covers saved queues and downloads. Code `netfree_blocked`.
+  - **What is asked** — a video: its watch url; a channel: its page; a playlist or album: its page OR its cover video.
+    Not checked: comments, search suggestions, titles.
+  - **Session bootstrap** — the homepage is filtered (HTTP 418), so `engine-js` `session.ts` reads the same ytcfg off
+    a search / history / watch page.
+
 - **Planned** — file / fs / sqlite; `base.js` bootstrap inside `DynamicEnginePlayer`.
 
 - **Targets** — pure commonMain; targets = `:quickjs`'s (jvm/android/ios/macos/linux).
