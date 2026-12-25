@@ -58,6 +58,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.ymusic.download.StillProcessingException
+import io.ymusic.dynamicengine.netfree.NETFREE_BLOCKED_CODE
+import io.ymusic.dynamicengine.netfree.NETFREE_UNAVAILABLE_CODE
 import io.ymusic.dynamicengine.yt.YtChip
 import io.ymusic.dynamicengine.yt.YtFeedItem
 import io.ymusic.dynamicengine.yt.YtSection
@@ -71,6 +73,8 @@ import io.ymusic.ui.resources.error_captcha
 import io.ymusic.ui.resources.error_disk_full
 import io.ymusic.ui.resources.error_generic
 import io.ymusic.ui.resources.error_live_still_processing
+import io.ymusic.ui.resources.error_netfree_blocked
+import io.ymusic.ui.resources.error_netfree_unavailable
 import io.ymusic.ui.resources.error_network
 import io.ymusic.ui.resources.error_playlist_backup_invalid
 import io.ymusic.ui.resources.error_playlist_backup_newer
@@ -181,7 +185,7 @@ class Pager(
         _state.value = State.Loading
         job = scope.launch {
             _state.value = try {
-                val page = withTimeout(fetchTimeoutMs) { source(chipToken) }
+                val page = fetchFilled(chipToken, source)
                 readyFrom(page, chipToken, previousChips, previousSort, previousWrap, previousFilters)
             } catch (e: TimeoutCancellationException) {
                 logger?.log(Logger.Level.WARN, "fetch timed out after ${fetchTimeoutMs}ms", e)
@@ -213,7 +217,7 @@ class Pager(
         _state.value = current.copy(refreshing = true)
         job = scope.launch {
             _state.value = try {
-                val page = withTimeout(fetchTimeoutMs) { source(chipToken) }
+                val page = fetchFilled(chipToken, source)
                 readyFrom(page, chipToken, previousChips, previousSort, previousWrap, previousFilters)
             } catch (e: CancellationException) {
                 if (e !is TimeoutCancellationException) throw e
@@ -226,6 +230,40 @@ class Pager(
                 current.copy(refreshing = false)
             }
         }
+    }
+
+    /**
+     * One page, topped up from the following ones while the NetFree gate leaves it nearly empty — a
+     * screen of open items may be spread over several server pages. A top-up that fails keeps what
+     * is already open, its continuation still there for a retry.
+     */
+    private suspend fun fetchFilled(
+        token: String?,
+        source: suspend (continuation: String?) -> io.ymusic.dynamicengine.yt.YtFeedPage,
+    ): io.ymusic.dynamicengine.yt.YtFeedPage {
+        var page = withTimeout(fetchTimeoutMs) { source(token) }
+        repeat(MAX_TOP_UPS) {
+            val next = page.continuation
+            if (page.hiddenCount == 0 || next == null || page.sections.sumOf { it.items.size } >= MIN_OPEN_ITEMS) return page
+            val more = try {
+                withTimeout(fetchTimeoutMs) { fetch(next) }
+            } catch (e: TimeoutCancellationException) {
+                logger?.log(Logger.Level.WARN, "top-up timed out after ${fetchTimeoutMs}ms", e)
+                _errors.tryEmit(TIMEOUT_CODE)
+                return page
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logger?.log(Logger.Level.WARN, "top-up failed", e)
+                _errors.tryEmit(e.errorCode() ?: "E20034")
+                return page
+            }
+            page = page.copy(
+                sections = appendSections(page.sections, more.sections),
+                continuation = more.continuation,
+            )
+        }
+        return page
     }
 
     private fun readyFrom(
@@ -280,7 +318,7 @@ class Pager(
         _state.value = current.copy(loadingMore = true)
         job = scope.launch {
             _state.value = try {
-                val page = withTimeout(fetchTimeoutMs) { fetch(token) }
+                val page = fetchFilled(token, fetch)
                 current.copy(
                     sections = appendSections(current.sections, page.sections),
                     continuation = page.continuation,
@@ -306,6 +344,9 @@ class Pager(
     companion object {
         /** The watchdog's error code — the retry page for a hung (not failed) fetch. */
         const val TIMEOUT_CODE = "E20031"
+
+        private const val MIN_OPEN_ITEMS = 6
+        private const val MAX_TOP_UPS = 4
     }
 
     private fun appendSections(current: List<YtSection>, more: List<YtSection>): List<YtSection> {
@@ -507,6 +548,8 @@ internal fun errorText(code: String): UiText = when (code) {
     DISK_FULL_CODE -> UiText.Resource(Res.string.error_disk_full)
     StillProcessingException.CODE -> UiText.Resource(Res.string.error_live_still_processing)
     CAPTCHA_CODE -> UiText.Resource(Res.string.error_captcha)
+    NETFREE_BLOCKED_CODE -> UiText.Resource(Res.string.error_netfree_blocked)
+    NETFREE_UNAVAILABLE_CODE -> UiText.Resource(Res.string.error_netfree_unavailable)
     SUPERVISED_ACCOUNT_CODE -> UiText.Resource(Res.string.error_supervised_account)
     PLAYLIST_BACKUP_INVALID_CODE -> UiText.Resource(Res.string.error_playlist_backup_invalid)
     PLAYLIST_BACKUP_NEWER_CODE -> UiText.Resource(Res.string.error_playlist_backup_newer)

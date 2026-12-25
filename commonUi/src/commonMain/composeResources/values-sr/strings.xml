@@ -512,6 +512,8 @@
     <string name="folder_picker_open_settings">Отвори подешавања</string>
     <string name="folder_picker_missing">Овај уређај нема алатку за избор фолдера, па фолдер не може да се изабере.</string>
     <string name="error_supervised_account">Овај Google налог је под надзором, па се YouTube овде не може користити. Одјавите се или пређите на други налог.</string>
+    <string name="error_netfree_blocked">NetFree није отворио овај садржај</string>
+    <string name="error_netfree_unavailable">Провера са NetFree-јем није успела. Ова апликација ради само преко NetFree везе.</string>
     <string name="settings_player_cache">Кеш плејера</string>
     <string name="settings_player_cache_summary">Макс. %1$s · Заузето %2$s · Уштеђено %3$s</string>
     <string name="settings_player_cache_off">Без кеша</string>

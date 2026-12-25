@@ -507,6 +507,8 @@
     <string name="folder_picker_open_settings">Բացել կարգավորումները</string>
     <string name="folder_picker_missing">Այս սարքը չունի թղթապանակի ընտրիչ, ուստի թղթապանակ ընտրել հնարավոր չէ։</string>
     <string name="error_supervised_account">Այս Google հաշիվը վերահսկվում է, ուստի YouTube-ն այստեղ հնարավոր չէ օգտագործել։ Դուրս եկեք կամ անցեք այլ հաշվի։</string>
+    <string name="error_netfree_blocked">NetFree-ն չի բացել այս բովանդակությունը</string>
+    <string name="error_netfree_unavailable">Չհաջողվեց ստուգել NetFree-ում։ Այս հավելվածն աշխատում է միայն NetFree կապով։</string>
     <string name="settings_player_cache">Նվագարկչի քեշ</string>
     <string name="settings_player_cache_summary">Առավելագույնը %1$s · Օգտագործված %2$s · Խնայված %3$s</string>
     <string name="settings_player_cache_off">Առանց քեշի</string>

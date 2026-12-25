@@ -610,6 +610,8 @@
     <string name="folder_picker_open_settings">Open settings</string>
     <string name="folder_picker_missing">This device doesn't have a folder picker, so a folder can't be chosen.</string>
     <string name="error_supervised_account">This Google account is supervised, so YouTube can't be used here. Sign out or switch to another account.</string>
+    <string name="error_netfree_blocked">NetFree hasn’t opened this content</string>
+    <string name="error_netfree_unavailable">Couldn’t check with NetFree. This app works only over a NetFree connection.</string>
     <string name="captcha_verify">Verify</string>
     <string name="captcha_verify_hint">Solve any captcha you see on the screen, then tap Done</string>
     <string name="settings_player_cache">Player cache</string>

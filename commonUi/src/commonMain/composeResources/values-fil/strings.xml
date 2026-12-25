@@ -507,6 +507,8 @@
     <string name="folder_picker_open_settings">Buksan ang settings</string>
     <string name="folder_picker_missing">Walang folder picker ang device na ito, kaya hindi makakapili ng folder.</string>
     <string name="error_supervised_account">Pinangangasiwaan ang Google account na ito, kaya hindi magagamit dito ang YouTube. Mag-sign out o lumipat sa ibang account.</string>
+    <string name="error_netfree_blocked">Hindi pa binubuksan ng NetFree ang content na ito</string>
+    <string name="error_netfree_unavailable">Hindi makapag-check sa NetFree. Gumagana lang ang app na ito sa koneksyong NetFree.</string>
     <string name="settings_player_cache">Cache ng player</string>
     <string name="settings_player_cache_summary">Max %1$s · Nagamit %2$s · Natipid %3$s</string>
     <string name="settings_player_cache_off">Walang cache</string>

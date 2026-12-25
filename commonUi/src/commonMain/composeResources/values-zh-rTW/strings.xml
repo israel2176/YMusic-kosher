@@ -502,6 +502,8 @@
     <string name="folder_picker_open_settings">開啟設定</string>
     <string name="folder_picker_missing">這部裝置沒有資料夾選擇器，因此無法選擇資料夾。</string>
     <string name="error_supervised_account">這個 Google 帳戶受到監管，因此無法在這裡使用 YouTube。請登出或切換至其他帳戶。</string>
+    <string name="error_netfree_blocked">NetFree 尚未開放此內容</string>
+    <string name="error_netfree_unavailable">無法向 NetFree 查核。此應用程式僅能在 NetFree 連線下使用。</string>
     <string name="settings_player_cache">播放器快取</string>
     <string name="settings_player_cache_summary">上限 %1$s · 已使用 %2$s · 已節省 %3$s</string>
     <string name="settings_player_cache_off">不使用快取</string>

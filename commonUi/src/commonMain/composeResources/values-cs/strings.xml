@@ -517,6 +517,8 @@
     <string name="folder_picker_open_settings">Otevřít nastavení</string>
     <string name="folder_picker_missing">Toto zařízení nemá výběr složek, takže složku nelze vybrat.</string>
     <string name="error_supervised_account">Tento účet Google je pod dohledem, takže zde YouTube nelze používat. Odhlaste se nebo přepněte na jiný účet.</string>
+    <string name="error_netfree_blocked">NetFree tento obsah neotevřel</string>
+    <string name="error_netfree_unavailable">Nepodařilo se ověřit u NetFree. Tato aplikace funguje jen přes připojení NetFree.</string>
     <string name="settings_player_cache">Mezipaměť přehrávače</string>
     <string name="settings_player_cache_summary">Max. %1$s · Využito %2$s · Ušetřeno %3$s</string>
     <string name="settings_player_cache_off">Bez mezipaměti</string>

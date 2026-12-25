@@ -507,6 +507,8 @@
     <string name="folder_picker_open_settings">Beállítások megnyitása</string>
     <string name="folder_picker_missing">Ezen az eszközön nincs mappaválasztó, ezért nem lehet mappát választani.</string>
     <string name="error_supervised_account">Ez a Google-fiók felügyelt, ezért a YouTube itt nem használható. Jelentkezz ki, vagy válts másik fiókra.</string>
+    <string name="error_netfree_blocked">A NetFree nem nyitotta meg ezt a tartalmat</string>
+    <string name="error_netfree_unavailable">Nem sikerült ellenőrizni a NetFree-nél. Az alkalmazás csak NetFree-kapcsolaton keresztül működik.</string>
     <string name="settings_player_cache">Lejátszó gyorsítótára</string>
     <string name="settings_player_cache_summary">Max. %1$s · Használt %2$s · Megtakarított %3$s</string>
     <string name="settings_player_cache_off">Nincs gyorsítótár</string>

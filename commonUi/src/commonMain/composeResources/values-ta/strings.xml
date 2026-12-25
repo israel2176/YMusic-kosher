@@ -507,6 +507,8 @@
     <string name="folder_picker_open_settings">அமைப்புகளைத் திற</string>
     <string name="folder_picker_missing">இந்தச் சாதனத்தில் கோப்புறைத் தேர்வி இல்லை, எனவே கோப்புறையைத் தேர்வுசெய்ய முடியாது.</string>
     <string name="error_supervised_account">இந்த Google கணக்கு மேற்பார்வையில் உள்ளதால் இங்கே YouTube-ஐப் பயன்படுத்த முடியாது. வெளியேறவும் அல்லது வேறு கணக்கிற்கு மாறவும்.</string>
+    <string name="error_netfree_blocked">NetFree இந்த உள்ளடக்கத்தைத் திறக்கவில்லை</string>
+    <string name="error_netfree_unavailable">NetFree உடன் சரிபார்க்க முடியவில்லை. இந்த ஆப்ஸ் NetFree இணைப்பில் மட்டுமே இயங்கும்.</string>
     <string name="settings_player_cache">பிளேயர் தற்காலிகச் சேமிப்பு</string>
     <string name="settings_player_cache_summary">அதிகபட்சம் %1$s · பயன்படுத்தியது %2$s · சேமித்தது %3$s</string>
     <string name="settings_player_cache_off">தற்காலிகச் சேமிப்பு இல்லை</string>

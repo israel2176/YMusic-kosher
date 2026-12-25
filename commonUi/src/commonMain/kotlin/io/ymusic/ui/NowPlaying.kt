@@ -131,6 +131,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import io.ymusic.dynamicengine.netfree.NETFREE_BLOCKED_CODE
+import io.ymusic.dynamicengine.netfree.NETFREE_UNAVAILABLE_CODE
 import io.ymusic.dynamicengine.yt.YtFeedItem
 import io.ymusic.mediastore.model.MediaStoreItem
 import io.ymusic.player.LoopMode
@@ -179,6 +181,8 @@ import io.ymusic.ui.resources.cd_unlock_rotation
 import io.ymusic.ui.resources.download_audio_track
 import io.ymusic.ui.resources.download_quality
 import io.ymusic.ui.resources.error_captcha
+import io.ymusic.ui.resources.error_netfree_blocked
+import io.ymusic.ui.resources.error_netfree_unavailable
 import io.ymusic.ui.resources.error_network
 import io.ymusic.ui.resources.error_supervised_account
 import io.ymusic.ui.resources.ic_sponsor_block
@@ -1071,6 +1075,8 @@ private const val AUTO_TRANSLATE_KIND = "asrt"
 internal fun playerErrorText(error: io.ymusic.player.PlayerError): UiText = when {
     error.code == CAPTCHA_CODE -> UiText.Resource(Res.string.error_captcha)
     error.code == "network" -> UiText.Resource(Res.string.error_network)
+    error.code == NETFREE_BLOCKED_CODE -> UiText.Resource(Res.string.error_netfree_blocked)
+    error.code == NETFREE_UNAVAILABLE_CODE -> UiText.Resource(Res.string.error_netfree_unavailable)
     error.code == SUPERVISED_ACCOUNT_CODE -> UiText.Resource(Res.string.error_supervised_account)
     error.code == io.ymusic.player.PlayerError.FILE_MISSING -> UiText.Resource(Res.string.playback_file_missing)
     error.code == io.ymusic.player.PlayerError.FOLDER_ACCESS_LOST -> UiText.Resource(Res.string.playback_folder_access_lost)

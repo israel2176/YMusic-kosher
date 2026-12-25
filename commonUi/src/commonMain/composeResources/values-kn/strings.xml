@@ -507,6 +507,8 @@
     <string name="folder_picker_open_settings">ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ</string>
     <string name="folder_picker_missing">ಈ ಸಾಧನದಲ್ಲಿ ಫೋಲ್ಡರ್ ಪಿಕ್ಕರ್ ಇಲ್ಲ, ಆದ್ದರಿಂದ ಫೋಲ್ಡರ್ ಆಯ್ಕೆ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ.</string>
     <string name="error_supervised_account">ಈ Google ಖಾತೆ ಮೇಲ್ವಿಚಾರಣೆಯಲ್ಲಿದೆ, ಆದ್ದರಿಂದ ಇಲ್ಲಿ YouTube ಬಳಸಲು ಸಾಧ್ಯವಿಲ್ಲ. ಸೈನ್ ಔಟ್ ಮಾಡಿ ಅಥವಾ ಬೇರೆ ಖಾತೆಗೆ ಬದಲಿಸಿ.</string>
+    <string name="error_netfree_blocked">NetFree ಈ ವಿಷಯವನ್ನು ತೆರೆದಿಲ್ಲ</string>
+    <string name="error_netfree_unavailable">NetFree ಜೊತೆ ಪರಿಶೀಲಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಈ ಆ್ಯಪ್ NetFree ಸಂಪರ್ಕದಲ್ಲಿ ಮಾತ್ರ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ.</string>
     <string name="settings_player_cache">ಪ್ಲೇಯರ್ ಕ್ಯಾಶ್</string>
     <string name="settings_player_cache_summary">ಗರಿಷ್ಠ %1$s · ಬಳಸಲಾಗಿದೆ %2$s · ಉಳಿತಾಯ %3$s</string>
     <string name="settings_player_cache_off">ಕ್ಯಾಶ್ ಇಲ್ಲ</string>

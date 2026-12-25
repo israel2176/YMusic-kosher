@@ -512,6 +512,8 @@
     <string name="folder_picker_open_settings">Otvori postavke</string>
     <string name="folder_picker_missing">Ovaj uređaj nema alat za odabir mape, pa se mapa ne može odabrati.</string>
     <string name="error_supervised_account">Ovaj Google račun je pod nadzorom pa se YouTube ovdje ne može koristiti. Odjavite se ili prijeđite na drugi račun.</string>
+    <string name="error_netfree_blocked">NetFree nije otvorio ovaj sadržaj</string>
+    <string name="error_netfree_unavailable">Provjera s NetFreejem nije uspjela. Ova aplikacija radi samo putem NetFree veze.</string>
     <string name="settings_player_cache">Predmemorija playera</string>
     <string name="settings_player_cache_summary">Maks. %1$s · Iskorišteno %2$s · Ušteđeno %3$s</string>
     <string name="settings_player_cache_off">Bez predmemorije</string>

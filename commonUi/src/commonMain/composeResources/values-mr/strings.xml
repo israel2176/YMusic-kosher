@@ -507,6 +507,8 @@
     <string name="folder_picker_open_settings">सेटिंग्ज उघडा</string>
     <string name="folder_picker_missing">या डिव्हाइसमध्ये फोल्डर पिकर नाही, त्यामुळे फोल्डर निवडता येत नाही.</string>
     <string name="error_supervised_account">हे Google खाते देखरेखीखाली आहे, त्यामुळे येथे YouTube वापरता येत नाही. साइन आउट करा किंवा दुसऱ्या खात्यावर जा.</string>
+    <string name="error_netfree_blocked">NetFree ने हा आशय उघडलेला नाही</string>
+    <string name="error_netfree_unavailable">NetFree कडे तपासता आले नाही. हे अ‍ॅप फक्त NetFree कनेक्शनवर चालते.</string>
     <string name="settings_player_cache">प्लेअर कॅशे</string>
     <string name="settings_player_cache_summary">कमाल %1$s · वापरलेले %2$s · वाचवलेले %3$s</string>
     <string name="settings_player_cache_off">कॅशे नाही</string>

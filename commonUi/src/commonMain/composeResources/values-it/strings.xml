@@ -512,6 +512,8 @@
     <string name="folder_picker_open_settings">Apri impostazioni</string>
     <string name="folder_picker_missing">Questo dispositivo non ha un selettore di cartelle, quindi non è possibile sceglierne una.</string>
     <string name="error_supervised_account">Questo account Google è supervisionato, quindi YouTube non può essere usato qui. Esci o passa a un altro account.</string>
+    <string name="error_netfree_blocked">NetFree non ha aperto questo contenuto</string>
+    <string name="error_netfree_unavailable">Impossibile verificare con NetFree. Questa app funziona solo con una connessione NetFree.</string>
     <string name="settings_player_cache">Cache del player</string>
     <string name="settings_player_cache_summary">Max %1$s · Usata %2$s · Risparmiata %3$s</string>
     <string name="settings_player_cache_off">Nessuna cache</string>

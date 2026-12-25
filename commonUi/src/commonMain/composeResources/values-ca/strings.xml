@@ -512,6 +512,8 @@
     <string name="folder_picker_open_settings">Obre la configuració</string>
     <string name="folder_picker_missing">Aquest dispositiu no té selector de carpetes, així que no es pot triar cap carpeta.</string>
     <string name="error_supervised_account">Aquest compte de Google està supervisat, de manera que YouTube no es pot fer servir aquí. Tanca la sessió o canvia a un altre compte.</string>
+    <string name="error_netfree_blocked">NetFree no ha obert aquest contingut</string>
+    <string name="error_netfree_unavailable">No s'ha pogut comprovar amb NetFree. Aquesta aplicació només funciona amb una connexió NetFree.</string>
     <string name="settings_player_cache">Memòria cau del reproductor</string>
     <string name="settings_player_cache_summary">Màx. %1$s · Usat %2$s · Estalviat %3$s</string>
     <string name="settings_player_cache_off">Sense memòria cau</string>

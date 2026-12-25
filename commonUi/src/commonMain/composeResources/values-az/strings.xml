@@ -507,6 +507,8 @@
     <string name="folder_picker_open_settings">Ayarları aç</string>
     <string name="folder_picker_missing">Bu cihazda qovluq seçicisi yoxdur, ona görə qovluq seçmək mümkün deyil.</string>
     <string name="error_supervised_account">Bu Google hesabı nəzarət altındadır, ona görə də YouTube burada istifadə edilə bilməz. Hesabdan çıxın və ya başqa hesaba keçin.</string>
+    <string name="error_netfree_blocked">NetFree bu məzmunu açmayıb</string>
+    <string name="error_netfree_unavailable">NetFree ilə yoxlamaq mümkün olmadı. Bu tətbiq yalnız NetFree bağlantısı ilə işləyir.</string>
     <string name="settings_player_cache">Pleyer keşi</string>
     <string name="settings_player_cache_summary">Maks. %1$s · İstifadə olunub %2$s · Qənaət %3$s</string>
     <string name="settings_player_cache_off">Keş yoxdur</string>

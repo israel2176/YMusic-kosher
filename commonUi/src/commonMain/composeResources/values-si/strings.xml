@@ -507,6 +507,8 @@
     <string name="folder_picker_open_settings">සැකසීම් විවෘත කරන්න</string>
     <string name="folder_picker_missing">මෙම උපාංගයේ ෆෝල්ඩර තෝරනයක් නැති නිසා ෆෝල්ඩරයක් තේරිය නොහැක.</string>
     <string name="error_supervised_account">මෙම Google ගිණුම අධීක්ෂණය යටතේ ඇති බැවින් මෙහි YouTube භාවිත කළ නොහැක. වරන්න හෝ වෙනත් ගිණුමකට මාරු වන්න.</string>
+    <string name="error_netfree_blocked">NetFree මෙම අන්තර්ගතය විවෘත කර නැත</string>
+    <string name="error_netfree_unavailable">NetFree සමඟ පරීක්ෂා කළ නොහැකි විය. මෙම යෙදුම ක්‍රියා කරන්නේ NetFree සම්බන්ධතාවක් හරහා පමණි.</string>
     <string name="settings_player_cache">ප්ලේයර් හැඹිලිය</string>
     <string name="settings_player_cache_summary">උපරිම %1$s · භාවිත %2$s · ඉතිරි කළ %3$s</string>
     <string name="settings_player_cache_off">හැඹිලියක් නැත</string>

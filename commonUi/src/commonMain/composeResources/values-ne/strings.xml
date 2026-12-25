@@ -507,6 +507,8 @@
     <string name="folder_picker_open_settings">सेटिङ खोल्नुहोस्</string>
     <string name="folder_picker_missing">यो डिभाइसमा फोल्डर पिकर छैन, त्यसैले फोल्डर छान्न सकिँदैन।</string>
     <string name="error_supervised_account">यो Google खाता निगरानीमा छ, त्यसैले यहाँ YouTube प्रयोग गर्न सकिँदैन। साइन आउट गर्नुहोस् वा अर्को खातामा जानुहोस्।</string>
+    <string name="error_netfree_blocked">NetFree ले यो सामग्री खोलेको छैन</string>
+    <string name="error_netfree_unavailable">NetFree सँग जाँच गर्न सकिएन। यो एप NetFree जडानमा मात्र काम गर्छ।</string>
     <string name="settings_player_cache">प्लेयर क्यास</string>
     <string name="settings_player_cache_summary">अधिकतम %1$s · प्रयोग %2$s · बचत %3$s</string>
     <string name="settings_player_cache_off">क्यास छैन</string>

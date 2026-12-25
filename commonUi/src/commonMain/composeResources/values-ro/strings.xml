@@ -512,6 +512,8 @@
     <string name="folder_picker_open_settings">Deschide setările</string>
     <string name="folder_picker_missing">Acest dispozitiv nu are selector de dosare, deci nu se poate alege un dosar.</string>
     <string name="error_supervised_account">Acest cont Google este supravegheat, așa că YouTube nu poate fi folosit aici. Deconectează-te sau comută la alt cont.</string>
+    <string name="error_netfree_blocked">NetFree nu a deschis acest conținut</string>
+    <string name="error_netfree_unavailable">Nu s-a putut verifica la NetFree. Aplicația funcționează numai printr-o conexiune NetFree.</string>
     <string name="settings_player_cache">Cache player</string>
     <string name="settings_player_cache_summary">Max. %1$s · Folosit %2$s · Economisit %3$s</string>
     <string name="settings_player_cache_off">Fără cache</string>

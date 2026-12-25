@@ -507,6 +507,8 @@
     <string name="folder_picker_open_settings">باز کردن تنظیمات</string>
     <string name="folder_picker_missing">این دستگاه انتخابگر پوشه ندارد، بنابراین نمی‌توان پوشه‌ای انتخاب کرد.</string>
     <string name="error_supervised_account">این حساب Google تحت نظارت است، بنابراین YouTube در اینجا قابل استفاده نیست. از سیستم خارج شوید یا به حساب دیگری بروید.</string>
+    <string name="error_netfree_blocked">NetFree این محتوا را باز نکرده است</string>
+    <string name="error_netfree_unavailable">بررسی با NetFree ممکن نشد. این برنامه فقط با اتصال NetFree کار می‌کند.</string>
     <string name="settings_player_cache">حافظه پنهان پخش‌کننده</string>
     <string name="settings_player_cache_summary">حداکثر %1$s · استفاده‌شده %2$s · صرفه‌جویی %3$s</string>
     <string name="settings_player_cache_off">بدون حافظه پنهان</string>

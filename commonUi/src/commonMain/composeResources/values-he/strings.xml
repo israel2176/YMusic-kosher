@@ -512,6 +512,8 @@
     <string name="folder_picker_open_settings">פתיחת ההגדרות</string>
     <string name="folder_picker_missing">אין במכשיר הזה בורר תיקיות, ולכן אי אפשר לבחור תיקייה.</string>
     <string name="error_supervised_account">חשבון Google זה נמצא בפיקוח, ולכן לא ניתן להשתמש כאן ב-YouTube. צא מהחשבון או עבור לחשבון אחר.</string>
+    <string name="error_netfree_blocked">התוכן הזה לא נפתח בנטפרי</string>
+    <string name="error_netfree_unavailable">לא ניתן לבדוק מול נטפרי. האפליקציה פועלת רק בחיבור של נטפרי.</string>
     <string name="settings_player_cache">מטמון הנגן</string>
     <string name="settings_player_cache_summary">מקסימום %1$s · בשימוש %2$s · נחסך %3$s</string>
     <string name="settings_player_cache_off">ללא מטמון</string>

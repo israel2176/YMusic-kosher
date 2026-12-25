@@ -502,6 +502,8 @@
     <string name="folder_picker_open_settings">設定を開く</string>
     <string name="folder_picker_missing">このデバイスにはフォルダ選択機能がないため、フォルダを選択できません。</string>
     <string name="error_supervised_account">この Google アカウントは保護者による管理の対象のため、ここでは YouTube を使用できません。ログアウトするか、別のアカウントに切り替えてください。</string>
+    <string name="error_netfree_blocked">このコンテンツは NetFree で許可されていません</string>
+    <string name="error_netfree_unavailable">NetFree に確認できませんでした。このアプリは NetFree 接続でのみ動作します。</string>
     <string name="settings_player_cache">プレーヤーキャッシュ</string>
     <string name="settings_player_cache_summary">最大 %1$s · 使用 %2$s · 節約 %3$s</string>
     <string name="settings_player_cache_off">キャッシュなし</string>

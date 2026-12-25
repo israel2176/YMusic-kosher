@@ -517,6 +517,8 @@
     <string name="folder_picker_open_settings">Otwórz ustawienia</string>
     <string name="folder_picker_missing">To urządzenie nie ma narzędzia do wyboru folderu, więc nie można wybrać folderu.</string>
     <string name="error_supervised_account">To konto Google jest nadzorowane, więc nie można tu korzystać z YouTube. Wyloguj się lub przełącz na inne konto.</string>
+    <string name="error_netfree_blocked">NetFree nie udostępnił tej treści</string>
+    <string name="error_netfree_unavailable">Nie udało się sprawdzić w NetFree. Ta aplikacja działa tylko przez połączenie NetFree.</string>
     <string name="settings_player_cache">Pamięć podręczna odtwarzacza</string>
     <string name="settings_player_cache_summary">Maks. %1$s · Użyto %2$s · Zaoszczędzono %3$s</string>
     <string name="settings_player_cache_off">Bez pamięci podręcznej</string>
