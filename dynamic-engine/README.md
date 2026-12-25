@@ -71,9 +71,10 @@ Module detail for the one-line summary in the root [`AGENTS.md`](../AGENTS.md) �
   - **The check** — `GET https://www.google.com/~netfree/test-url?u=<url>` → `{"block": …}`: empty/absent = open,
     `"unknown-video"` = not reviewed yet (blocked too), anything else = denied. The filter itself answers it, so off
     NetFree there is no verdict and the gate **fails closed** (`netfree_unavailable`). Verdicts are cached in memory
-    (1 h; not-reviewed 5 min).
+    (1 h; not-reviewed 5 min). No verdict there but `api.internal.netfree.link/user/0` proves the connection is
+    NetFree's (asked at most once a minute): the url itself is requested (`HEAD`), 418 = blocked, 200 = open.
   - **Where it sits** — `DynamicEngineManager(netFree = …)`: `feedCommand` filters every feed/search/queue page
-    (`YtFeedPage.hiddenCount` = how many went), `extractVideoDetails` / `resolveLink` require the video, and
+    (`YtFeedPage.hiddenCount` = how many went), `extractVideoDetails` requires the video, and
     `DynamicEnginePlayer` (its gate comes from `main`) requires it before load / preload / player response — which
     covers saved queues and downloads. Code `netfree_blocked`.
   - **What is asked** — a video: its watch url; a channel: its page; a playlist or album: its page OR its cover video.

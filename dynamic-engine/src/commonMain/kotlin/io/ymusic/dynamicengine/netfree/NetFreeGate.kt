@@ -55,7 +55,8 @@ const val NETFREE_UNAVAILABLE_CODE = "netfree_unavailable"
 /**
  * Asks NetFree, per url, whether the user's own connection opens it, and drops everything else. The
  * check is served by the filter itself on a path under google.com, so it exists only behind NetFree;
- * it fails closed. Protocol and design: dynamic-engine/README.md "NetFree".
+ * should it stop answering there, the url itself is requested and the filter's 418 read off it. Either
+ * way it fails closed. Protocol and design: dynamic-engine/README.md "NetFree".
  */
 class NetFreeGate(
     private val client: KmpHttpClient,
@@ -68,6 +69,8 @@ class NetFreeGate(
     private val lock = Mutex() // guards [cache] only
     private val cache = LinkedHashMap<String, Cached>()
     private val requests = Semaphore(MAX_PARALLEL)
+    private val proofLock = Mutex() // guards [directUntil], held across the proof so it runs once
+    private var directUntil: TimeMark? = null
 
     /** Throws [NetFreeBlockedException] unless NetFree opens [videoId]. */
     suspend fun requireOpen(videoId: String) {
@@ -122,6 +125,58 @@ class NetFreeGate(
     }
 
     private suspend fun ask(url: String): NetFreeVerdict {
+        if (proofLock.withLock { directUntil?.hasNotPassedNow() == true }) return askDirectly(url)
+        return try {
+            askVerdictService(url)
+        } catch (e: NetFreeUnavailableException) {
+            proofLock.withLock {
+                if (directUntil?.hasNotPassedNow() != true) {
+                    if (!isBehindNetFree()) throw e
+                    log?.log(Logger.Level.WARN, "verdict service gone, asking the urls themselves", e)
+                    directUntil = timeSource.markNow() + PROOF_LIFETIME
+                }
+            }
+            askDirectly(url)
+        }
+    }
+
+    /** Only ever asked right after [isBehindNetFree]: any other connection answers 200 for everything. */
+    private suspend fun askDirectly(url: String): NetFreeVerdict {
+        val asked = url.toHttpUrl()
+        val response = client.execute(RequestBuilder().url(asked).header("Cache-Control", "no-store").head().build())
+        try {
+            val answered = response.request.url
+            return when {
+                // Denied and not-reviewed look the same here; the latter's short lifetime fits both.
+                response.code == 418 -> NetFreeVerdict.Unreviewed
+                response.code == 200 && answered.host == asked.host && answered.encodedPath == asked.encodedPath ->
+                    NetFreeVerdict.Open
+                else -> throw NetFreeUnavailableException("$asked answered HTTP ${response.code} at ${answered.host}")
+            }
+        } finally {
+            response.close()
+        }
+    }
+
+    private suspend fun isBehindNetFree(): Boolean {
+        val request = RequestBuilder().url(IDENTITY_URL.toHttpUrl()).header("Cache-Control", "no-store").get().build()
+        return try {
+            val response = client.execute(request)
+            try {
+                response.code == 200 &&
+                    (JsonReader(response.body.asyncSource().buffer()).readObject()["isNetFree"] as? JsonPrimitive)?.content == "true"
+            } finally {
+                response.close()
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            log?.log(Logger.Level.WARN, "not proven to be behind NetFree", e)
+            false
+        }
+    }
+
+    private suspend fun askVerdictService(url: String): NetFreeVerdict {
         val request = RequestBuilder()
             .url(CHECK_URL.toHttpUrl().newBuilder().addQueryParameter("u", url).build())
             .header("Cache-Control", "no-store")
@@ -161,6 +216,10 @@ class NetFreeGate(
 
     private companion object {
         const val CHECK_URL = "https://www.google.com/~netfree/test-url"
+        const val IDENTITY_URL = "https://api.internal.netfree.link/user/0"
+
+        /** Short: the device may leave NetFree's network at any moment. */
+        val PROOF_LIFETIME = 1.minutes
         const val MAX_PARALLEL = 8
         const val MAX_CACHED = 4096
     }

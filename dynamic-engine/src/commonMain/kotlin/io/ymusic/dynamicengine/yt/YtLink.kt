@@ -24,17 +24,14 @@ sealed interface YtLinkTarget {
  * The app target behind an outside [url] the app was opened with — a youtube.com (any host),
  * youtu.be or music.youtube.com link, or the same path under the app's own scheme/domains. Which url
  * shapes exist (and resolving a handle to its channel) is the engine's call; null = nothing this app
- * opens (or a kind this app version doesn't know).
+ * opens (or a kind this app version doesn't know). A video is not checked with NetFree here: playing
+ * or downloading it is, and playback looks for an open upload of the same song by this answer's title.
  */
-suspend fun DynamicEngineManager.resolveLink(url: String, logger: Logger? = null): YtLinkTarget? {
-    val target = use { engine ->
-        engine.jsonCommand(
-            "yt/resolve-link",
-            { w -> w.name("url").value(url) },
-            // the url may carry a search query (user input) — never a prop
-            logger.cmd("resolveLink"),
-        ) { readLinkTarget(it) }
-    }
-    if (target is YtLinkTarget.Video) netFree?.requireOpen(target.item.id)
-    return target
+suspend fun DynamicEngineManager.resolveLink(url: String, logger: Logger? = null): YtLinkTarget? = use { engine ->
+    engine.jsonCommand(
+        "yt/resolve-link",
+        { w -> w.name("url").value(url) },
+        // the url may carry a search query (user input) — never a prop
+        logger.cmd("resolveLink"),
+    ) { readLinkTarget(it) }
 }
