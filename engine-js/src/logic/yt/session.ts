@@ -38,6 +38,14 @@ const PLAYER_CONFIG_KEY = "player-config";
 // A homepage served from m.youtube.com (PREF app=m) is a mobile session with a BotGuard program the
 // desktop player can't mint with — never parse or keep one.
 const WWW_HOST = "www.youtube.com";
+// NetFree (a content-filtering ISP) answers 418 for a page it hasn't opened, the homepage among them.
+const FILTERED_STATUS = 418;
+// Pages carrying the homepage's ytcfg, tried in order when the homepage is filtered.
+const FILTERED_HOMEPAGE_FALLBACKS = [
+  "/results?search_query=music",
+  "/feed/history",
+  "/watch?v=nuyT4iW05Jc",
+];
 /** Default maxAge for feed/API calls: re-scrape when the held session is older than 6h. */
 export const SESSION_MAX_AGE_MS = 6 * 60 * 60 * 1000;
 
@@ -342,20 +350,31 @@ function chromeAcceptLanguage(appLanguage: string | undefined): string {
     .join(",");
 }
 
+function fetchPage(path: string, acceptLanguage: string): Promise<HttpResponse> {
+  return executeWithCookies(
+    ORIGIN + path,
+    HttpRequest.get(ORIGIN + path)
+      .setHeader("User-Agent", DESKTOP_UA)
+      .setHeader("Accept", "text/html")
+      .setHeader("Accept-Language", acceptLanguage)
+      .logger(jsLogger("yt/session")),
+  );
+}
+
 async function scrapeSession(): Promise<YtSession> {
   // The app language rides Accept-Language (next to PREF), so the homepage answers in it and its
   // ytcfg HL echoes the effective value back into this session.
   const hl = await pulledAppLanguage();
   console.info("DBG scrape hl pulled");
   const acceptLanguage = chromeAcceptLanguage(hl);
-  const res = await executeWithCookies(
-    ORIGIN + "/",
-    HttpRequest.get(ORIGIN + "/")
-      .setHeader("User-Agent", DESKTOP_UA)
-      .setHeader("Accept", "text/html")
-      .setHeader("Accept-Language", acceptLanguage)
-      .logger(jsLogger("yt/session")),
-  );
+  let res = await fetchPage("/", acceptLanguage);
+  const homepage = res.status !== FILTERED_STATUS;
+  for (const path of FILTERED_HOMEPAGE_FALLBACKS) {
+    if (res.status !== FILTERED_STATUS) break;
+    console.info("yt session: " + res.url + " is filtered, trying " + path);
+    res.close();
+    res = await fetchPage(path, acceptLanguage);
+  }
   const challenge = challengeUrl(res);
   if (challenge !== undefined) {
     res.close();
@@ -392,7 +411,7 @@ async function scrapeSession(): Promise<YtSession> {
   // Keep the page's initial-data payload for yt/home's first load (empty = the page had none) —
   // best-effort, like every cache touch here. writeUtf8Range encodes straight from the string's
   // storage: no payload slice materializes.
-  const feedStart = initialDataStart(html);
+  const feedStart = homepage ? initialDataStart(html) : -1; // a fallback's payload is not the feed
   try {
     await Cache.put(CACHE_SCOPE, HOMEPAGE_KEY, (sink) => {
       if (feedStart !== -1) return sink.writeUtf8Range(html, feedStart, html.length);

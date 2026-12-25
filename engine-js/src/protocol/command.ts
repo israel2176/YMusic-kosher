@@ -46,8 +46,11 @@ export class JsEngineErrorImpl extends Error implements JsEngineError {
     return new JsEngineErrorImpl(message, "captcha", opts);
   }
   // A non-2xx answer: 408/429/5xx are server-side transients ("network"); any other status means
-  // our request is wrong and carries the caller's site code.
+  // our request is wrong and carries the caller's site code. 418 is NetFree's block page.
   static httpStatus(message: string, status: number, siteCode: string): JsEngineErrorImpl {
+    if (status === 418) {
+      return new JsEngineErrorImpl(message + " HTTP " + status, "netfree_blocked");
+    }
     const transient = status === 408 || status === 429 || status >= 500;
     return new JsEngineErrorImpl(message + " HTTP " + status, transient ? "network" : siteCode);
   }
